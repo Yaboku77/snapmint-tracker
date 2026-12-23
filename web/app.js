@@ -944,7 +944,7 @@
       try {
         $('btnRefreshEmis').disabled = true;
         toast('Fetching live EMIS row…');
-        const res = await api('/api/refresh-emis', { method: 'POST', body: JSON.stringify({ sku: p.sku, url: p.url }) });
+        const res = await api('/api/refresh-emis', { method: 'POST', body: JSON.stringify({ sku: p.sku, url: p.url, monitor_id: p.monitor_id || null }) });
         toast(`EMIS: ${res.product.stock_status} (Qty ${res.product.quantity}) • Cost ${fmtRs(res.product.cost_price)}`, 'ok');
         await loadData(true);
       } catch (e) {
@@ -961,7 +961,7 @@
           method: 'POST',
           body: JSON.stringify({
             monitor_id: p.monitor_id || null,
-            chat_id: p.chat_id || (state.data.meta.default_owner_chat_id || 5267118553),
+            chat_id: p.chat_id || (state.data.meta.default_owner_chat_id || 842060047),
             url: p.url,
             sku: p.sku,
             title: p.title,
@@ -1031,7 +1031,7 @@
           body: JSON.stringify({
             sku: p.sku,
             monitor_id: p.monitor_id || null,
-            chat_id: p.chat_id || 5267118553,
+            chat_id: p.chat_id || state.data?.meta?.default_owner_chat_id || 842060047,
             target_cost: nextCost,
             min_cost_price: minCost,
             expected_current_cost: cost,
@@ -1180,7 +1180,7 @@
         $('addMonitorModal').classList.add('hidden');
         $('addMonitorForm').reset();
         $('addMonStep').value = '100';
-        $('addMonChat').value = '842060047';
+        $('addMonChat').value = String(state.data?.meta?.default_owner_chat_id || 842060047);
         await loadData(true);
       } catch (e) { toast(e.message, 'err'); }
     };

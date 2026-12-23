@@ -45,6 +45,7 @@ from config import (
     WEB_AUTH_TTL_SECONDS,
     WEB_ENABLED,
     WEB_HOST,
+    WEB_LOCAL_URL,
     WEB_PORT,
     WEB_PUBLIC_URL,
 )
@@ -713,8 +714,10 @@ async def web_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if not WEB_ENABLED:
         await update.message.reply_text("ℹ️ Built-in web dashboard is disabled (`WEB_ENABLED=false` in .env).")
         return
+    token = create_browser_session_token(update.effective_chat.id, BOT_TOKEN, WEB_AUTH_TTL_SECONDS)
+    local_base = WEB_LOCAL_URL or f"http://127.0.0.1:{WEB_PORT}"
+    local_auth_url = f"{local_base}/auth?token={token}"
     if WEB_PUBLIC_URL.startswith("https://"):
-        token = create_browser_session_token(update.effective_chat.id, BOT_TOKEN, WEB_AUTH_TTL_SECONDS)
         browser_url = f"{WEB_PUBLIC_URL}/auth?token={token}"
         kb = InlineKeyboardMarkup(
             [
@@ -722,27 +725,40 @@ async def web_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                 [InlineKeyboardButton("🌐 Open in Browser (24h Link)", url=browser_url)],
             ]
         )
+        local_line = (
+            f"\n• Tailscale / LAN (24h): <a href=\"{_esc(local_auth_url)}\">{_esc(local_base)}</a>"
+            if WEB_LOCAL_URL
+            else ""
+        )
         await update.message.reply_text(
             "📱 <b>Wexpo Snapmint Dashboard</b>\n\n"
-            "Tap below to open the full website right inside Telegram (no Windows PC needed!):\n"
+            "Tap below to open the full website right inside Telegram:\n"
             f"• Mode: <b>{_mode_label()}</b>\n"
             "• Auto-authenticated with your Telegram account\n"
-            "• All unauthorized visitors are blocked",
+            "• All unauthorized visitors are blocked"
+            + local_line,
             parse_mode=ParseMode.HTML,
+            disable_web_page_preview=True,
             reply_markup=kb,
         )
         return
 
+    local_section = (
+        f"\n\n🖥️ <b>Open on Tailscale / PC Browser (24h Link):</b>\n"
+        f"<a href=\"{_esc(local_auth_url)}\">{_esc(local_auth_url)}</a>\n"
+        if WEB_LOCAL_URL
+        else ""
+    )
     await update.message.reply_text(
         "🌐 <b>Built-in Dashboard is running locally inside this bot!</b>\n"
-        f"Local address on bot server: <code>http://{_esc(WEB_HOST)}:{WEB_PORT}/</code>\n\n"
-        "To open it inside Telegram as a <b>Mini App</b>, Telegram requires an <b>HTTPS</b> URL:\n"
-        "1. On the bot machine, run a free HTTPS tunnel (example with Cloudflare):\n"
+        f"Local address on bot server: <code>http://{_esc(WEB_HOST)}:{WEB_PORT}/</code>"
+        + local_section
+        + "\nTo open it inside Telegram as a <b>Mini App</b>, Telegram requires an <b>HTTPS</b> URL:\n"
+        "1. On the bot machine, run <code>bash run_error_pc.sh</code> (auto-starts Cloudflare HTTPS tunnel + bot), or run:\n"
         f"<code>cloudflared tunnel --url http://127.0.0.1:{WEB_PORT}</code>\n"
-        "2. Copy the <code>https://...trycloudflare.com</code> URL into <code>.env</code>:\n"
-        "<code>WEB_PUBLIC_URL=https://your-url.trycloudflare.com</code>\n"
-        "3. Restart <code>bot.py</code> and run <code>/web</code> again!",
+        "2. Copy the <code>https://...trycloudflare.com</code> URL into <code>.env</code> as <code>WEB_PUBLIC_URL=...</code> and restart <code>bot.py</code>.",
         parse_mode=ParseMode.HTML,
+        disable_web_page_preview=True,
     )
 
 

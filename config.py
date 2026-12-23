@@ -56,6 +56,7 @@ WEB_ENABLED: bool = _parse_bool(os.getenv("WEB_ENABLED", "true"), True)
 WEB_HOST: str = os.getenv("WEB_HOST", "127.0.0.1").strip() or "127.0.0.1"
 WEB_PORT: int = int(os.getenv("WEB_PORT", "8787"))
 WEB_PUBLIC_URL: str = os.getenv("WEB_PUBLIC_URL", "").strip().rstrip("/")
+WEB_LOCAL_URL: str = os.getenv("WEB_LOCAL_URL", "").strip().rstrip("/")
 WEB_AUTH_TTL_SECONDS: int = int(os.getenv("WEB_AUTH_TTL_SECONDS", "86400"))
 WEB_DIR: str = os.getenv("WEB_DIR", "web").strip() or "web"
 EMIS_CATALOG_FILE: str = os.getenv("EMIS_CATALOG_FILE", "data/emis_catalog.json").strip() or "data/emis_catalog.json"

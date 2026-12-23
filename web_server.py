@@ -29,6 +29,7 @@ from config import (
     WEB_AUTH_TTL_SECONDS,
     WEB_DIR,
     WEB_HOST,
+    WEB_LOCAL_URL,
     WEB_PORT,
     WEB_PUBLIC_URL,
 )
@@ -447,6 +448,7 @@ class DashboardWebServer:
             "active_runs_count": active_count,
             "hosted_on_bot": True,
             "public_url": WEB_PUBLIC_URL,
+            "local_url": WEB_LOCAL_URL,
         }
         return {
             "ok": True,
@@ -498,7 +500,7 @@ class DashboardWebServer:
                 text="Invalid or expired link. Send /web in the Telegram bot to get a fresh link.",
                 content_type="text/plain",
             )
-        is_https = request.secure or request.headers.get("X-Forwarded-Proto", "").lower() == "https" or WEB_PUBLIC_URL.startswith("https://")
+        is_https = request.secure or request.headers.get("X-Forwarded-Proto", "").lower() == "https"
         resp = web.HTTPFound("/")
         resp.set_cookie(
             SESSION_COOKIE_NAME,

@@ -16,6 +16,8 @@ from emis_client import (
 from import_links import read_catalog_csv
 from scraper import is_target_seller, parse_snapmint_html
 from web_server import (
+    DashboardWebServer,
+    SESSION_COOKIE_NAME,
     create_browser_session_token,
     verify_browser_session_token,
     verify_telegram_init_data,
@@ -344,6 +346,45 @@ class EmisSafetyGuardTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertFalse(res_oos.ok)
             self.assertIn("not in stock", res_oos.message.lower())
+
+    async def test_auth_link_cookie_secure_matches_request_scheme(self):
+        from aiohttp.test_utils import make_mocked_request
+        import web_server as ws_mod
+
+        old_token = ws_mod.BOT_TOKEN
+        old_pub = ws_mod.WEB_PUBLIC_URL
+        try:
+            ws_mod.BOT_TOKEN = "123456:TEST_TOKEN_XYZ"
+            ws_mod.WEB_PUBLIC_URL = "https://example.trycloudflare.com"
+            srv = DashboardWebServer(
+                bot=None,
+                emis_client=EmisClient(),
+                repricer=AsyncMock(),
+                is_authorized_fn=lambda uid: uid == 842060047,
+                is_admin_fn=lambda uid: uid == 842060047,
+                start_check_fn=AsyncMock(),
+                stop_check_fn=lambda rid=None: None,
+                get_check_live_meta_fn=lambda rid: {},
+                is_check_running_fn=lambda: False,
+            )
+            tok = create_browser_session_token(842060047, ws_mod.BOT_TOKEN, ttl_seconds=600)
+
+            req_http = make_mocked_request("GET", f"/auth?token={tok}")
+            resp_http = await srv.handle_auth_link(req_http)
+            self.assertEqual(resp_http.status, 302)
+            self.assertFalse(bool(resp_http.cookies[SESSION_COOKIE_NAME]["secure"]))
+
+            req_https = make_mocked_request(
+                "GET",
+                f"/auth?token={tok}",
+                headers={"X-Forwarded-Proto": "https"},
+            )
+            resp_https = await srv.handle_auth_link(req_https)
+            self.assertEqual(resp_https.status, 302)
+            self.assertTrue(bool(resp_https.cookies[SESSION_COOKIE_NAME]["secure"]))
+        finally:
+            ws_mod.BOT_TOKEN = old_token
+            ws_mod.WEB_PUBLIC_URL = old_pub
 
 
 if __name__ == "__main__":
