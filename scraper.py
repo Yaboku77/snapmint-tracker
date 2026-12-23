@@ -178,10 +178,18 @@ def parse_snapmint_html(html: str, url: str) -> dict[str, str]:
     price_match = re.search(r"₹\s?[\d,]+", full_text)
     price = price_match.group(0).replace(" ", "") if price_match else "N/A"
 
+    # Extract Snapmint product image thumbnail URL if available
+    img_match = re.search(
+        r"https://images\.snapmint\.com/product_assets/images/[^\"'\s<>\\]+/(?:thumb|large|original)/[^\"'\s<>\\]+",
+        html,
+    )
+    image_url = re.sub(r"/(?:large|original)/", "/thumb/", img_match.group(0)) if img_match else ""
+
     return {
         "title": title,
         "seller": seller,
         "price": price,
+        "image_url": image_url,
     }
 
 
@@ -212,13 +220,21 @@ async def _fetch_html_playwright(url: str) -> tuple[Optional[str], Optional[str]
         return None, f"Playwright error: {exc}"
 
 
-async def fetch_snapmint_seller(url: str) -> tuple[Optional[dict[str, str]], Optional[str]]:
+async def fetch_snapmint_seller(
+    url: str,
+    fresh: bool = False,
+) -> tuple[Optional[dict[str, str]], Optional[str]]:
     """Fetch Snapmint product page and return ({title, seller, price}, error)."""
     normalized_url = clean_url(url)
+    req_headers = dict(HEADERS)
+    if fresh:
+        req_headers["Cache-Control"] = "no-cache, no-store, max-age=0"
+        req_headers["Pragma"] = "no-cache"
+
     try:
         timeout = aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_SECONDS)
         async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.get(normalized_url, headers=HEADERS) as response:
+            async with session.get(normalized_url, headers=req_headers) as response:
                 if response.status != 200:
                     return None, f"HTTP {response.status}"
                 html = await response.text()

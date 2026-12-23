@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>Wexpo Snapmint Hub — Buy Box &amp; Catalog Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">W</div>
+        <div class="brand-text">
+          <div class="brand-name">Wexpo Hub</div>
+          <div class="brand-sub">Snapmint EMIS &amp; Buy Box</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="catalog" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          </span>
+          <span>All Products</span>
+          <span class="nav-badge" id="navCatalogCount">0</span>
+        </button>
+        <button class="nav-item" data-view="tracked" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span>Tracked &amp; Rules</span>
+          <span class="nav-badge" id="navTrackedCount">0</span>
+        </button>
+        <button class="nav-item" data-view="runner" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </span>
+          <span>Run &amp; Progress</span>
+          <span class="nav-badge" id="navActiveRuns">0</span>
+        </button>
+        <button class="nav-item" data-view="logs" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+          </span>
+          <span>Activity &amp; Logs</span>
+        </button>
+        <button class="nav-item" data-view="users" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <span>Users &amp; Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mode-card" id="sidebarModeCard">
+          <div class="mode-dot"></div>
+          <div>
+            <div class="mode-title" id="sidebarModeTitle">DRY RUN MODE</div>
+            <div class="mode-desc" id="sidebarModeDesc">No live price edits sent</div>
+          </div>
+        </div>
+        <div class="sidebar-meta" id="sidebarMeta">Target: WEXPO TECHNOLOGIES</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand-mark">W</div>
+          <div class="page-heading">
+            <h1 id="pageTitle">Overview</h1>
+            <p class="page-subtitle" id="pageSubtitle">Loading live Snapmint &amp; EMIS data…</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="pill-mode running hidden" id="topRunningChip" type="button" data-goto="runner" title="View live progress">● 0 Running</button>
+          <span class="pill-mode dry" id="topModePill">DRY RUN</span>
+          <button class="btn btn-secondary btn-sm hide-xs" id="btnExportCsv" type="button" title="Download catalog CSV">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>CSV</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="btnSyncAll" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span class="hide-xs">Sync EMIS</span>
+          </button>
+          <button class="icon-btn" id="btnTheme" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content">
+        <!-- OVERVIEW VIEW -->
+        <section class="view active" id="view-overview">
+          <div class="quick-run-bar">
+            <div class="quick-run-title">
+              <strong>Manual Run Controls</strong>
+              <span class="muted">Run checks or repricer manually &amp; watch live progress</span>
+            </div>
+            <div class="quick-run-actions">
+              <button class="btn btn-secondary btn-sm" id="btnQuickCheckAll" type="button">Check All Buy Boxes</button>
+              <button class="btn btn-secondary btn-sm" id="btnQuickCheckRuled" type="button">Check Ruled Only</button>
+              <button class="btn btn-warn btn-sm" id="btnQuickDryRuled" type="button">Dry-Run Ruled</button>
+              <button class="btn btn-primary btn-sm" data-goto="runner" type="button">Run &amp; Progress →</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="overview-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Catalog &amp; Buy Box Health</h2>
+                <span class="muted" id="healthUpdated">—</span>
+              </div>
+              <div id="healthBars" class="health-bars"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Lost Buy Box — Ready to Review</h2>
+                <button class="link-btn" data-goto="catalog" data-filter="lost" type="button">View all →</button>
+              </div>
+              <div id="lostActionList" class="compact-list"></div>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Category Breakdown</h2>
+              </div>
+              <div id="categoryBreakdown" class="chip-stats"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Recent Seller &amp; Price Activity</h2>
+                <button class="link-btn" data-goto="logs" type="button">All logs →</button>
+              </div>
+              <div id="overviewActivity" class="compact-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ALL LISTED PRODUCTS VIEW -->
+        <section class="view" id="view-catalog">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="catalogSearch" placeholder="Search name, SKU, brand, seller, HSN…" autocomplete="off">
+            </div>
+            <div class="toolbar-controls">
+              <select id="filterCategory" aria-label="Category filter">
+                <option value="">All Categories</option>
+              </select>
+              <select id="filterBrand" aria-label="Brand filter">
+                <option value="">All Brands</option>
+              </select>
+              <select id="sortBy" aria-label="Sort products">
+                <option value="title_asc">Sort: Name A–Z</option>
+                <option value="cost_desc">Cost: High → Low</option>
+                <option value="cost_asc">Cost: Low → High</option>
+                <option value="selling_desc">Selling: High → Low</option>
+                <option value="spread_desc">Spread ₹: High → Low</option>
+                <option value="qty_desc">Qty: High → Low</option>
+              </select>
+              <div class="segmented" role="group" aria-label="Layout view">
+                <button class="seg-btn active" id="btnLayoutGrid" type="button" title="Card grid">Cards</button>
+                <button class="seg-btn" id="btnLayoutTable" type="button" title="Data table">Table</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-pills" id="catalogPills">
+            <button class="pill active" data-filter="all" type="button">All <span class="pill-n" data-cnt="all">0</span></button>
+            <button class="pill" data-filter="instock" type="button">In Stock <span class="pill-n" data-cnt="instock">0</span></button>
+            <button class="pill" data-filter="oos" type="button">Out Of Stock <span class="pill-n" data-cnt="oos">0</span></button>
+            <button class="pill" data-filter="tracked" type="button">Tracked <span class="pill-n" data-cnt="tracked">0</span></button>
+            <button class="pill pill-red" data-filter="lost" type="button">Buy Box Lost <span class="pill-n" data-cnt="lost">0</span></button>
+            <button class="pill pill-green" data-filter="won" type="button">Winning <span class="pill-n" data-cnt="won">0</span></button>
+            <button class="pill" data-filter="ruled" type="button">Has Rule <span class="pill-n" data-cnt="ruled">0</span></button>
+          </div>
+
+          <div class="results-bar">
+            <span id="catalogResultCount" class="muted">Showing 0 products</span>
+            <button class="btn btn-secondary btn-xs" id="btnFetchImages" type="button">Fetch Missing Images</button>
+          </div>
+
+          <div id="catalogGrid" class="product-grid"></div>
+          <div id="catalogTableWrap" class="table-wrap hidden">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product &amp; SKU</th>
+                  <th>Stock</th>
+                  <th>Buy Box Seller</th>
+                  <th class="num">MRP</th>
+                  <th class="num">Selling</th>
+                  <th class="num">Your Cost</th>
+                  <th class="num">Min Floor</th>
+                  <th class="num">Buybox Cost</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="catalogTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="catalogPagination"></div>
+        </section>
+
+        <!-- TRACKED & RULES VIEW -->
+        <section class="view" id="view-tracked">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Tracked Monitors &amp; Repricer Rules</h2>
+                <p class="muted">All products tracked in <code>snapmint_buybox.db</code></p>
+              </div>
+              <div class="toolbar-inline">
+                <input type="search" id="trackedSearch" class="input-sm" placeholder="Filter tracked SKU/name…">
+                <button class="btn btn-primary btn-sm" id="btnOpenAddMonitor" type="button">+ Track URL/SKU</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID / Chat</th>
+                    <th>Product &amp; SKU</th>
+                    <th>Buy Box</th>
+                    <th>Stock</th>
+                    <th class="num">Cost</th>
+                    <th class="num">Min Floor</th>
+                    <th class="num">Step</th>
+                    <th>Rule</th>
+                    <th>Manage</th>
+                  </tr>
+                </thead>
+                <tbody id="trackedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- RUN & PROGRESS VIEW -->
+        <section class="view" id="view-runner">
+          <div class="overview-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Manual Buy Box Check</h2>
+                  <p class="muted">Fetch fresh Snapmint <code>Sold By</code> &amp; update live DB</p>
+                </div>
+                <span class="badge badge-teal">Read-Only</span>
+              </div>
+              <form id="checkStartForm" class="stack-form" style="padding:0">
+                <label>Scope
+                  <select id="checkScope">
+                    <option value="ruled">Ruled Products Only (Min Price Set)</option>
+                    <option value="lost">Lost Buy Box Products Only</option>
+                    <option value="all">All Tracked Products</option>
+                    <option value="winning">Winning Products Only</option>
+                  </select>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="checkNotifyTg" checked>
+                  <span>Send Telegram alert on seller changes &amp; summary</span>
+                </label>
+                <div class="form-actions" style="justify-content:flex-start">
+                  <button class="btn btn-primary btn-sm" id="btnStartCheck" type="submit">Start Check Now</button>
+                  <button class="btn btn-danger btn-sm" id="btnStopAllTop" type="button">Stop All Active</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Run Reprice Process</h2>
+                  <p class="muted">Respects stock guard, min floor &amp; Buy Box check</p>
+                </div>
+                <span class="pill-mode dry" id="runnerModeBadge">DRY RUN</span>
+              </div>
+              <form id="repriceStartForm" class="stack-form" style="padding:0">
+                <label>Target Product(s)
+                  <select id="repriceTarget"></select>
+                </label>
+                <div class="form-row-2">
+                  <label>Run Mode
+                    <select id="repriceMode">
+                      <option value="dry">Dry-Run Preview (Safe, Zero Edit)</option>
+                      <option value="once">Lower Once (1 Step)</option>
+                      <option value="loop">Auto Loop (Wait &amp; Re-check)</option>
+                    </select>
+                  </label>
+                  <div class="form-row-2">
+                    <label>Max Steps
+                      <input type="number" id="repriceMaxSteps" min="1" max="20" value="20">
+                    </label>
+                    <label>Wait (sec)
+                      <input type="number" id="repriceWaitSec" min="15" max="600" value="60">
+                    </label>
+                  </div>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="repriceNotifyTg" checked>
+                  <span>Send progress notifications to Telegram</span>
+                </label>
+                <div class="form-actions" style="justify-content:flex-start">
+                  <button class="btn btn-primary btn-sm" id="btnStartReprice" type="submit">Run Now on Website</button>
+                  <button class="btn btn-secondary btn-sm" id="btnSendBotPrompt" type="button">Send Prompt to Bot</button>
+                </div>
+                <div class="runner-note" id="runnerSafetyNote">Loading mode settings…</div>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel mb-16">
+            <div class="panel-header">
+              <div>
+                <h2>Active Runs — Live Progress</h2>
+                <p class="muted">Shows live progress from both <strong>Website</strong> &amp; <strong>Telegram Bot</strong> (auto-refreshes)</p>
+              </div>
+              <div class="toolbar-inline">
+                <span class="muted" id="runnerLastPoll">—</span>
+                <button class="btn btn-secondary btn-xs" id="btnRefreshRuns" type="button">Refresh</button>
+              </div>
+            </div>
+            <div id="activeRunsList" class="runs-stack"></div>
+          </div>
+
+          <div class="panel mb-16">
+            <div class="panel-header">
+              <div>
+                <h2>Configured Min-Price Products (Quick Run)</h2>
+                <p class="muted">Products with a minimum cost floor ready to check, preview, or run</p>
+              </div>
+              <button class="link-btn" data-goto="catalog" data-filter="all" type="button">Set more rules →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID / SKU</th>
+                    <th>Buy Box</th>
+                    <th>Stock</th>
+                    <th class="num">Live Cost</th>
+                    <th class="num">Min Floor</th>
+                    <th class="num">Step</th>
+                    <th>Quick Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="ruledQuickBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Recent Runs History (Bot + Website)</h2>
+              <span class="muted" id="recentRunsCount">0</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Run</th>
+                    <th>Source</th>
+                    <th>Mode</th>
+                    <th>Target / SKU</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th class="num">Cost</th>
+                    <th>Message</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="recentRunsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACTIVITY & LOGS VIEW -->
+        <section class="view" id="view-logs">
+          <div class="overview-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Reprice Audit Logs</h2>
+                <span class="muted" id="repriceLogsCount">0</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>SKU</th>
+                      <th>Status</th>
+                      <th>Mode</th>
+                      <th class="num">Old → New</th>
+                      <th>Note</th>
+                    </tr>
+                  </thead>
+                  <tbody id="repriceLogsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Seller History (Buy Box Changes)</h2>
+                <span class="muted" id="sellerHistCount">0</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Product</th>
+                      <th>From → To</th>
+                      <th class="num">Price</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sellerHistBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Approval Queue</h2>
+              <span class="muted" id="approvalsCount">0</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>SKU</th>
+                    <th>Seller</th>
+                    <th class="num">Start Cost</th>
+                    <th class="num">Min Floor</th>
+                    <th class="num">Step</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="approvalsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- USERS & SETTINGS VIEW -->
+        <section class="view" id="view-users">
+          <div class="overview-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Authorized Telegram Users</h2>
+                <span class="muted">Unauthorized IDs are silently ignored</span>
+              </div>
+              <form id="addUserForm" class="inline-form">
+                <input type="text" id="newUserChatId" placeholder="Chat ID (numeric)" required>
+                <input type="text" id="newUserLabel" placeholder="Name / Label (optional)">
+                <button class="btn btn-primary btn-sm" type="submit">Allow User</button>
+              </form>
+              <div id="usersList" class="compact-list mt-12"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>System Configuration</h2>
+              </div>
+              <div id="settingsGrid" class="kv-grid"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="bnav-item active" data-view="overview" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="bnav-item" data-view="catalog" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <span>Products</span>
+    </button>
+    <button class="bnav-item" data-view="tracked" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Tracked</span>
+    </button>
+    <button class="bnav-item" data-view="runner" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      <span>Run</span>
+    </button>
+    <button class="bnav-item" data-view="logs" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+      <span>Logs</span>
+    </button>
+    <button class="bnav-item" data-view="users" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span>Users</span>
+    </button>
+  </nav>
+
+  <!-- Product Detail Drawer / Modal -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-eyebrow" id="drawerEyebrow">PRODUCT DETAILS</div>
+          <h2 id="drawerTitle">Product</h2>
+        </div>
+        <button class="icon-btn" id="btnCloseDrawer" type="button" aria-label="Close details">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <!-- Add Monitor Modal -->
+  <div class="modal-backdrop hidden" id="addMonitorModal">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="drawer-header">
+        <h2>Track Snapmint Product</h2>
+        <button class="icon-btn" id="btnCloseAddModal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addMonitorForm" class="stack-form">
+        <label>Snapmint Product URL
+          <input type="url" id="addMonUrl" placeholder="https://snapmint.com/p/..." required>
+        </label>
+        <label>SKU (optional — auto-matched from catalog if blank)
+          <input type="text" id="addMonSku" placeholder="e.g. VV80FE8128MG">
+        </label>
+        <div class="form-row-2">
+          <label>Min Cost Price (₹)
+            <input type="number" id="addMonMin" min="1" step="1" placeholder="Optional">
+          </label>
+          <label>Step Drop (₹)
+            <input type="number" id="addMonStep" min="1" step="1" value="100">
+          </label>
+        </div>
+        <label>Owner Chat ID
+          <input type="number" id="addMonChat" value="842060047" required>
+        </label>
+        <div class="form-actions">
+          <button class="btn btn-secondary" type="button" id="btnCancelAddModal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Add Monitor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
